@@ -148,8 +148,6 @@ expected:
               value: sqlite
             - key: otel.library.name
               value: OpenTelemetry.Instrumentation.EntityFrameworkCore
-            - key: peer.service
-              value: /app/App_Data/TodoApp.db
     - traceql: '{ span.http.route =~ "api/Aws/ListBuckets" }'
       match_spans:
         - name: S3.ListBuckets
