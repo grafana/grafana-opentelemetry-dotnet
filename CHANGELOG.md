@@ -133,9 +133,25 @@
   * Added the `workflow.platform.name` attribute with the value `hangfire` to
     job activities.
     ([#6106](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6106))
+* Updated the following packages to versions with no other user-facing changes
+  ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820)):
+  * OpenTelemetry.Extensions.Hosting 1.22.0
+  * OpenTelemetry.Instrumentation.Cassandra 1.0.0-beta.14
+  * OpenTelemetry.Instrumentation.Process 1.22.0-rc.1
+  * OpenTelemetry.Instrumentation.Quartz 1.22.0-beta.1
+  * OpenTelemetry.Instrumentation.Runtime 1.22.0
+  * OpenTelemetry.Resources.Host 1.22.0-beta.1
+  * OpenTelemetry.Resources.OperatingSystem 1.22.0-beta.1
+  * OpenTelemetry.Resources.Process 1.22.0-rc.1
+  * OpenTelemetry.Resources.ProcessRuntime 1.22.0-beta.1
 
 ### Bug Fixes
 
+* Raise the minimum `System.Text.Json` version required by
+  `Grafana.OpenTelemetry.Base` on `netstandard2.0` and `net462` from `10.0.0` to
+  `10.0.16` to address
+  [CVE-2026-128145](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+  ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
 * Use 1.22.0 of OpenTelemetry ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
   * Fixed `BatchActivityExportProcessor` and `SimpleActivityExportProcessor`
     counting non-sampled (`RECORD_ONLY`) spans in the experimental
@@ -271,6 +287,11 @@
     redirects. Both the .NET Framework and legacy DiagnosticSource duration
     metrics include `server.port` for default ports.
     ([#6230](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6230))
+* Use 1.22.0-beta.1 of OpenTelemetry.Resources.Container ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Fixed `container.id` not being reported on Amazon ECS on Fargate, where
+    the container id in the cgroup path is `<task id>-<number>` instead of 64
+    hexadecimal characters.
+    ([#6202](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6202))
 * Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.Owin ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
   * Fixed the OWIN middleware applying the baggage received with one request to
     other requests.
