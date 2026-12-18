@@ -31,6 +31,61 @@
     application's user can write to, or disable the checks by setting
     `OTEL_DOTNET_EXPERIMENTAL_OTLP_DISK_RETRY_CHECK_PERMISSIONS` to `false`.
     ([#8160](https://github.com/open-telemetry/opentelemetry-dotnet/pull/8160))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AWS ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change**: Failed AWS SDK calls no longer export the exception
+    message as the span status description, nor record the exception as an
+    `exception` event or the `exception.message` and `exception.stacktrace`
+    span attributes by default, as the message returned by an AWS service may
+    quote sensitive values from the request. The event and attributes are now
+    only recorded when the new `AWSClientInstrumentationOptions.RecordException`
+    option is set to `true`.
+    ([#5862](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/5862))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AWSLambda ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change** Exception messages are no longer exported as the span
+    status description, and `exception` events are no longer recorded by
+    default, as they can contain data from the function input. Set the new
+    `AWSLambdaInstrumentationOptions.RecordException` option to `true` to record
+    `exception` events. The exception type is now recorded in the `error.type`
+    attribute.
+    ([#5877](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/5877))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AspNet ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change** Use verified controller and action names or configured
+    defaults in `http.route` and span names for conventional ASP.NET routes.
+    Keep the route tokens when no trusted name is available. Omit `http.route`
+    when Web API attribute route candidates have different templates. For 5xx
+    responses, use the status code as `error.type` on duration metrics and
+    spans with error status when no error type was recorded.
+    ([#6231](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6231))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AspNetCore ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change**: Update Semantic Conventions for RPC/gRPC to version
+    [1.45.0](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/README.md).
+    When the experimental gRPC support is on, the `rpc.response.status_code`
+    attribute is renamed to `rpc.status_code`.
+    ([#6071](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6071))
+  * **Breaking Change**: Fixed missing gRPC attributes on the server span for
+    an unimplemented method or service, when gRPC support is on. The span now
+    has `rpc.method` set to `_OTHER`, `rpc.method_original` set to the called
+    method, the name `grpc` and the status `Error`. For a recognized method,
+    `rpc.method_original` preserves the requested name when it differs from the
+    registered name.
+    ([#6109](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6109))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.EntityFrameworkCore ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change** Redact double-quoted identifiers for SQLite, Firebird,
+    Db2, and SQL Server. Ambiguous MySQL/MariaDB and PostgreSQL quoting can
+    truncate query text. Omit query details for unknown providers and ambiguous
+    SQLite statements. Improve SQLite filename and credential redaction.
+    ([#6254](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6254))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.GrpcNetClient ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change**: Update to version
+    [1.45.0](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/grpc.md)
+    of the Semantic Conventions for gRPC. The `rpc.response.status_code`
+    attribute is renamed to `rpc.status_code`.
+    ([#6071](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6071))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.SqlClient ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * **Breaking Change** Redact double-quoted identifiers in query text and keep
+    bracketed aliases of redacted table names out of query summaries. Improve
+    SQL credential redaction.
+    ([#6254](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6254))
 
 ### New features
 
@@ -60,6 +115,24 @@
     time to its existing value. If that fails, including on a read-only file
     system, the directory is rejected.
     ([#8214](https://github.com/open-telemetry/opentelemetry-dotnet/pull/8214))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AWS ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Added the `aws.dynamodb.*` span attributes that the semantic conventions
+    defined for DynamoDB operations, such as `aws.dynamodb.limit`.
+    `BatchGetItem` and `BatchWriteItem` spans now also set
+    `aws.dynamodb.table_names`.
+    ([#6140](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6140))
+  * Add the `aws.step_functions.state_machine.arn` and
+    `aws.step_functions.activity.arn` attributes to Step Functions spans when
+    `SemanticConventionVersion.V1_40_0` or later is used.
+    ([#6113](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6113))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AWSLambda ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Add the `aws.log.group.names` resource attribute, populated from the
+    `AWS_LAMBDA_LOG_GROUP_NAME` environment variable.
+    ([#6088](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6088))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.Hangfire ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Added the `workflow.platform.name` attribute with the value `hangfire` to
+    job activities.
+    ([#6106](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6106))
 
 ### Bug Fixes
 
@@ -127,19 +200,99 @@
     in when running on .NET on non-Windows platforms. They are now created one
     at a time, once the directory above has passed the checks.
     ([#8162](https://github.com/open-telemetry/opentelemetry-dotnet/pull/8162))
-* Use 1.21.0-beta.2 of OpenTelemetry.Instrumentation.EntityFrameworkCore ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AWS ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * An attribute taken from a request is no longer removed when the response
+    omits the same value.
+    ([#6113](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6113))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AWSLambda ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Fixed baggage from one invocation being visible to other invocations that
+    the execution environment processes at the same time (Lambda Managed
+    Instances), and to later invocations. Baggage remains isolated while
+    stopping the span and flushing traces.
+    ([#6183](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6183))
+  * Baggage from the last record of an `SQSEvent` batch is no longer applied to
+    the whole invocation when `SetParentFromBatch` is enabled and the records of
+    the batch carry different baggage. Baggage from an `SNSEvent` is only
+    applied when it holds a single record.
+    ([#6182](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6182))
+  * Raised the minimum `System.Text.Json` version to `10.0.16` to address
+    [CVE-2026-128145](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+    ([#6220](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6220))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.AspNetCore ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Fixed samplers not seeing request attributes, such as `http.request.method`
+    and `url.path`, when a non-W3C propagator (for example B3) extracts a parent
+    that ASP.NET Core did not see.
+    ([#6105](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6105))
+  * `url.query` no longer starts with `?`, matching the semantic conventions.
+    For example, `?a=Redacted` is now `a=Redacted`.
+    ([#6105](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6105))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.EntityFrameworkCore ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
   * Fixed `server.address` and `peer.service` being set to a meaningless value,
     such as the first directory of the path, from the path to the database file
     when using SQLite. These attributes are no longer set for SQLite.
     ([#6076](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6076))
-* Use 1.21.0-beta.2 of OpenTelemetry.Instrumentation.Owin ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Start command spans after the connection opens and preserve the caller's
+    trace context when commands finish, including after tracer provider
+    disposal.
+    ([#6233](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6233))
+  * Sanitize SQL for supported providers when EF diagnostics omit `DbContext`.
+    ([#6233](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6233))
+  * Recognize more SQLite, MySQL, Db2, and SQL Server commands without a
+    `DbContext` and use dedicated PostgreSQL and Db2 SQL dialects.
+    ([#6254](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6254))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.GrpcNetClient ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Fixed `rpc.method` and the span name for a method path that is not in the
+    `/service/method` form. They are now `_OTHER` and `grpc`, and
+    `rpc.method_original` has the method name.
+    ([#6109](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6109))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.Hangfire ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Fixed activities started by a job excluded by `Filter` being collected as
+    new root traces. The unrecorded job activity now stays current until the job
+    completes, so the default sampler drops them.
+    ([#6110](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6110))
+  * Fixed a failure while starting or stopping the job activity, such as a
+    throwing propagator, `ActivityStarted` or `ActivityStopped` listener,
+    failing the job and leaving the activity running or current. The failure is
+    now logged instead. A job whose activity fails to start runs without one,
+    and the failed activity is not exported.
+    ([#6111](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6111))
+  * Fixed a `DisplayNameFunc` that throws or returns `null` failing the job.
+    The default display name is used instead.
+    ([#6111](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6111))
+  * Fixed a propagated context that cannot be read from the job parameters
+    failing the job. The failure is now logged and the job activity starts a new
+    trace.
+    ([#6111](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6111))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.Http ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Fixed incomplete HTTP client telemetry for failed .NET Framework
+    `HttpWebRequest` uploads and corrected how .NET Framework reports server
+    authority for requests with a custom `Host` header. HTTP client duration
+    metrics on .NET Framework retain the original server authority across
+    redirects. Both the .NET Framework and legacy DiagnosticSource duration
+    metrics include `server.port` for default ports.
+    ([#6230](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6230))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.Owin ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
   * Fixed the OWIN middleware applying the baggage received with one request to
     other requests.
     ([#6181](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6181))
-* Use 1.21.0-beta.2 of OpenTelemetry.Instrumentation.Wcf ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+* Use 1.22.0 of OpenTelemetry.Instrumentation.SqlClient ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Keep command spans and duration metrics tied to the correct execution.
+    ([#6233](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6233))
+  * Prevent recursive trace context propagation. Keep tracing application
+    queries that match the internal propagation query.
+    ([#6233](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6233))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.StackExchangeRedis ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
+  * Raise the minimum `StackExchange.Redis` version to `2.13.26`. Applications
+    using `StackExchange.Redis` 3.x need `3.5.15` or later for the security fix.
+    Mitigates [GHSA-xwcw-j975-4rq6](https://github.com/seredis/StackExchange.Redis/security/advisories/GHSA-xwcw-j975-4rq6).
+    ([#6255](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6255))
+* Use 1.22.0-beta.1 of OpenTelemetry.Instrumentation.Wcf ([#820](https://github.com/grafana/grafana-opentelemetry-dotnet/pull/820))
   * Isolated WCF server activities and baggage to their request execution
     contexts.
     ([#6142](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6142))
+  * Isolated outgoing WCF request completion and callbacks from unrelated
+    activity and baggage contexts.
+    ([#6232](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/pull/6232))
 
 ## 1.15.0
 
